@@ -1,0 +1,97 @@
+{
+  "_version": "1.83.0",
+  "sap.app": {
+    "id": "com.bosch.accrual.mappingtables",
+    "type": "application",
+    "i18n": "i18n/i18n.properties",
+    "applicationVersion": { "version": "0.0.1" },
+    "title": "{{appTitle}}",
+    "description": "{{appDescription}}",
+    "dataSources": {
+      "mainService": {
+        "uri": "/odata/v4/mapping/",
+        "type": "OData",
+        "settings": {
+          "odataVersion": "4.0"
+        }
+      }
+    }
+  },
+  "sap.ui": {
+    "technology": "UI5",
+    "deviceTypes": { "desktop": true, "tablet": true, "phone": true }
+  },
+  "sap.ui5": {
+    "flexEnabled": false,
+    "dependencies": {
+      "minUI5Version": "1.146.0",
+      "libs": {
+        "sap.m": {},
+        "sap.ui.core": {},
+        "sap.f": {},
+        "sap.ui.layout": {},
+        "sap.ui.table": {},
+        "sap.ui.unified": {}
+      }
+    },
+    "contentDensities": { "compact": true, "cozy": true },
+    "models": {
+      "i18n": {
+        "type": "sap.ui.model.resource.ResourceModel",
+        "settings": { "bundleName": "com.bosch.accrual.mappingtables.i18n.i18n" }
+      },
+      "": {
+        "dataSource": "mainService",
+        "preload": true,
+        "settings": {
+          "synchronizationMode": "None",
+          "operationMode": "Server",
+          "autoExpandSelect": true,
+          "earlyRequests": true
+        }
+      }
+    },
+    "resources": {
+      "css": [ { "uri": "css/style.css" } ]
+    },
+    "routing": {
+      "config": {
+        "routerClass": "sap.m.routing.Router",
+        "viewType": "XML",
+        "async": true,
+        "viewPath": "com.bosch.accrual.mappingtables.view",
+        "controlAggregation": "pages",
+        "controlId": "mappingTablesContainer",
+        "clearControlAggregation": false
+      },
+      "routes": [
+        {
+          "name": "RouteMain",
+          "pattern": "",
+          "target": ["TargetMain"]
+        },
+        {
+          "name": "RouteCompanyCodes",
+          "pattern": "companycodes",
+          "target": ["TargetCompanyCodes"]
+        },
+        {
+          "name": "RouteLumpSumMapping",
+          "pattern": "lumpsummapping",
+          "target": ["TargetLumpSumMapping"]
+        }
+      ],
+      "targets": {
+        "TargetMain":            { "viewType": "XML", "viewId": "Main",            "viewName": "Main" },
+        "TargetCompanyCodes":    { "viewType": "XML", "viewId": "CompanyCodes",    "viewName": "CompanyCodes" },
+        "TargetLumpSumMapping":  { "viewType": "XML", "viewId": "LumpSumMapping",  "viewName": "LumpSumMapping" }
+      }
+    },
+    "rootView": {
+      "viewName": "com.bosch.accrual.mappingtables.view.App",
+      "type": "XML",
+      "id": "App",
+      "async": true
+    }
+  }
+}

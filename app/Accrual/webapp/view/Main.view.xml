@@ -1,0 +1,265 @@
+<mvc:View
+  controllerName="com.bosch.accrual.accrual.controller.Main"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:layout="sap.ui.layout"
+  xmlns:table="sap.ui.table"
+  xmlns:core="sap.ui.core"
+  displayBlock="true">
+
+  <Page id="mainPage" showHeader="false">
+    <VBox class="sapUiResponsiveMargin">
+
+      <!-- TITLE -->
+      <Panel expandable="false">
+        <headerToolbar>
+          <Toolbar>
+            <Title text="Accrual — Lump Sum Upload" level="H2"/>
+          </Toolbar>
+        </headerToolbar>
+      </Panel>
+
+      <!-- UPLOAD -->
+      <Panel expandable="false" class="sapUiSmallMarginTop">
+        <headerToolbar>
+          <Toolbar height="2rem">
+            <Text text="Upload Excel"/>
+          </Toolbar>
+        </headerToolbar>
+        <VBox class="sapUiSmallMargin">
+          <Text text="Please upload the Excel file below."
+            class="sapUiTinyMarginBottom"/>
+          <HBox class="sapUiSmallMarginTop" alignItems="Center">
+            <Button text="Upload" type="Emphasized"
+              press="onUploadPress" class="sapUiTinyMarginEnd"/>
+            <Button text="Download" type="Emphasized"
+              press="onDownload"/>
+          </HBox>
+          <HBox id="uploadStatus" visible="false"
+            class="sapUiSmallMarginTop" alignItems="Center">
+            <core:Icon src="sap-icon://message-success" color="Positive"
+              class="sapUiTinyMarginEnd"/>
+            <Text id="uploadStatusText" text=""/>
+          </HBox>
+        </VBox>
+      </Panel>
+
+      <!-- LUMP-SUM OVERVIEW TABLE -->
+      <Panel expandable="false" class="sapUiSmallMarginTop">
+        <headerToolbar>
+          <Toolbar height="3rem">
+            <Title text="Lump-Sum Overview Table" level="H3"/>
+          </Toolbar>
+        </headerToolbar>
+        <table:Table
+          id="dataTable"
+          rows="{tableModel>/rows}"
+          visibleRowCount="15"
+          selectionMode="None"
+          alternateRowColors="true"
+          width="100%">
+          <table:columns>
+            <table:Column width="140px"><Label text="Posting Company Code"/><table:template><Text text="{tableModel>companyCode}"/></table:template></table:Column>
+            <table:Column width="160px"><Label text="Operational Division"/><table:template><Text text="{tableModel>operationalDivision}"/></table:template></table:Column>
+            <table:Column width="140px"><Label text="Business Process"/><table:template><Text text="{tableModel>businessProcess}"/></table:template></table:Column>
+            <table:Column width="120px"><Label text="Account"/><table:template><Text text="{tableModel>account}"/></table:template></table:Column>
+            <table:Column width="220px"><Label text="Account Description"/><table:template><Text text="{tableModel>accountDescription}"/></table:template></table:Column>
+            <table:Column width="140px" hAlign="End"><Label text="Amount Evaluation"/><table:template><Text text="{tableModel>amountEvaluation}"/></table:template></table:Column>
+            <table:Column width="140px" hAlign="End">
+              <Label text="Adjustment (€)"/>
+              <table:template><Input value="{tableModel>adjustment}" type="Number" change="onAdjustmentChange" textAlign="End"/></table:template>
+            </table:Column>
+            <table:Column width="160px" hAlign="End"><Label text="Lump Sum Accrual"/><table:template><Text text="{tableModel>lumpSumAccrual}"/></table:template></table:Column>
+            <table:Column width="80px"><Label text="Currency"/><table:template><Text text="{tableModel>currency}"/></table:template></table:Column>
+            <table:Column width="280px">
+              <Label text="Explanation of Adjustment"/>
+              <table:template><Input value="{tableModel>explanation}" change="onExplanationChange" placeholder="Required when adjustment is not zero"/></table:template>
+            </table:Column>
+          </table:columns>
+        </table:Table>
+      </Panel>
+
+      <!-- BUTTON: Create OpDiv -->
+      <Panel expandable="false" class="sapUiSmallMarginTop">
+        <VBox class="sapUiSmallMargin">
+          <HBox alignItems="Center" justifyContent="SpaceBetween">
+            <Button id="createOpDivBtn"
+                    text="Create Operational Division wise"
+                    type="Emphasized"
+                    icon="sap-icon://create"
+                    press="onCreateOperationalDivisionWise"/>
+            <HBox alignItems="Center" visible="{opDivModel>/hasErrors}">
+              <core:Icon src="sap-icon://error" color="Negative" class="sapUiTinyMarginEnd"/>
+              <Text text="{opDivModel>/errorSummary}" class="sapUiTinyMarginEnd"/>
+            </HBox>
+          </HBox>
+        </VBox>
+      </Panel>
+
+      <!-- OPERATIONAL DIVISION WISE TABLE -->
+      <Panel id="opDivPanel"
+             expandable="false"
+             class="sapUiSmallMarginTop"
+             visible="{= ${opDivModel>/rows}.length > 0 }">
+        <headerToolbar>
+          <Toolbar height="3rem">
+            <Title text="Operational Division Wise Table" level="H3"/>
+            <ToolbarSpacer/>
+            <Text text="{opDivModel>/rowCountText}"/>
+            <Button text="Download" icon="sap-icon://download"
+                    type="Emphasized"
+                    press="onDownloadOpDiv"
+                    enabled="{= !${opDivModel>/hasErrors} }"/>
+          </Toolbar>
+        </headerToolbar>
+
+        <table:Table
+          id="opDivTable"
+          rows="{opDivModel>/rows}"
+          visibleRowCount="20"
+          selectionMode="None"
+          alternateRowColors="true"
+          width="100%">
+
+          <table:columns>
+            <table:Column width="180px"><Label text="Posting Company Code"/><table:template><Text text="{opDivModel>companyCode}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="180px"><Label text="Operational Division"/><table:template><Text text="{opDivModel>operationalDivision}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="190px" hAlign="End"><Label text="Lump Sum Total Amount"/><table:template><Text text="{path: 'opDivModel>lumpSumTotalAmount', formatter: '.formatNumber'}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="150px"><Label text="Functional Area"/><table:template><Text text="{opDivModel>functionalArea}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="240px" hAlign="End"><Label text="Allocation by Functional Area (%)"/><table:template><Text text="{path: 'opDivModel>allocationByFA', formatter: '.formatPct'}" wrapping="false"/></table:template></table:Column>
+
+            <table:Column width="280px" hAlign="End">
+              <Label text="Adjustment Allocation by Functional Area (%)"/>
+              <table:template>
+                <Input value="{opDivModel>adjustmentAllocationByFA}" type="Number" change="onOpDivEditAdjAllocFA" textAlign="End"
+                  placeholder="{= ${opDivModel>_err_adjAllocFA} ? 'Required' : '' }"
+                  valueState="{= ${opDivModel>_err_adjAllocFA} ? 'Error' : 'None' }"
+                  valueStateText="Required — must complete this group's allocations to sum to 100"/>
+              </table:template>
+            </table:Column>
+
+            <table:Column width="240px" hAlign="End"><Label text="Accrual Amount by Functional Area"/><table:template><Text text="{path: 'opDivModel>accrualAmountByFA', formatter: '.formatNumber'}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="180px"><Label text="Expense Account"/><table:template><Text text="{opDivModel>expenseAccount}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="190px"><Label text="Profit Center (PnL)"/><table:template><Text text="{opDivModel>profitCenterPnL}" wrapping="false"/></table:template></table:Column>
+
+            <table:Column width="220px">
+              <Label text="Adjustment of Profit Center"/>
+              <table:template><Input value="{opDivModel>adjustmentProfitCenter}" change="onOpDivEditAdjPC"/></table:template>
+            </table:Column>
+
+            <table:Column width="250px" hAlign="End"><Label text="% Distribution Accrual Domestic"/><table:template><Text text="{path: 'opDivModel>pctDistributionDomestic', formatter: '.formatPct'}" wrapping="false"/></table:template></table:Column>
+
+            <table:Column width="290px" hAlign="End">
+              <Label text="Adjustment Distribution Accrual Domestic"/>
+              <table:template>
+                <Input value="{opDivModel>adjustmentDistributionDom}" type="Number" change="onOpDivEditAdjDistDom" textAlign="End"
+                  valueState="{= ${opDivModel>_err_distSum} ? 'Error' : 'None' }"
+                  valueStateText="% Distribution Domestic + Foreign must sum to 100"/>
+              </table:template>
+            </table:Column>
+
+            <table:Column width="240px" hAlign="End"><Label text="% Distribution Accrual Foreign"/><table:template><Text text="{path: 'opDivModel>pctDistributionForeign', formatter: '.formatPct'}" wrapping="false"/></table:template></table:Column>
+
+            <table:Column width="290px" hAlign="End">
+              <Label text="Adjustment Distribution Accrual Foreign"/>
+              <table:template>
+                <Input value="{opDivModel>adjustmentDistributionForn}" type="Number" change="onOpDivEditAdjDistForn" textAlign="End"
+                  valueState="{= ${opDivModel>_err_distSum} ? 'Error' : 'None' }"
+                  valueStateText="% Distribution Domestic + Foreign must sum to 100"/>
+              </table:template>
+            </table:Column>
+
+            <table:Column width="260px" hAlign="End"><Label text="Accrual Amount Liabilities Domestic"/><table:template><Text text="{path: 'opDivModel>accrualLiabilitiesDomestic', formatter: '.formatNumber'}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="270px"><Label text="Balance Account Liabilities Domestic"/><table:template><Text text="{opDivModel>balanceAccountDomestic}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="260px" hAlign="End"><Label text="Accrual Amount Liabilities Foreign"/><table:template><Text text="{path: 'opDivModel>accrualLiabilitiesForeign', formatter: '.formatNumber'}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="270px"><Label text="Balance Account Liabilities Foreign"/><table:template><Text text="{opDivModel>balanceAccountForeign}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="200px"><Label text="Profit Center (Balance)"/><table:template><Text text="{opDivModel>profitCenterBalance}" wrapping="false"/></table:template></table:Column>
+          </table:columns>
+        </table:Table>
+
+        <MessageStrip
+          visible="{= ${opDivModel>/errorList}.length > 0 }"
+          type="Error"
+          showIcon="true"
+          class="sapUiSmallMarginTop"
+          text="Please fix the following before downloading:">
+        </MessageStrip>
+        <List
+          items="{opDivModel>/errorList}"
+          visible="{= ${opDivModel>/errorList}.length > 0 }"
+          showSeparators="None"
+          class="sapUiTinyMarginTop">
+          <StandardListItem icon="sap-icon://error" iconInset="false" title="{opDivModel>message}" highlight="Error"/>
+        </List>
+      </Panel>
+
+
+      <!-- ════════════════════════════════════════════════════════════════ -->
+      <!-- BUTTON: Create Posting Template (visible after OpDiv created)    -->
+      <!-- ════════════════════════════════════════════════════════════════ -->
+      <Panel expandable="false"
+             class="sapUiSmallMarginTop"
+             visible="{= ${opDivModel>/rows}.length > 0 }">
+        <VBox class="sapUiSmallMargin">
+          <HBox alignItems="Center">
+            <Button id="createPostingBtn"
+                    text="Create Posting Template"
+                    type="Emphasized"
+                    icon="sap-icon://document"
+                    press="onCreatePostingTemplate"
+                    enabled="{= !${opDivModel>/hasErrors} }"/>
+            <Text class="sapUiSmallMarginBegin"
+                  visible="{opDivModel>/hasErrors}"
+                  text="(Fix validation errors above first)"/>
+          </HBox>
+        </VBox>
+      </Panel>
+
+
+      <!-- ════════════════════════════════════════════════════════════════ -->
+      <!-- POSTING TEMPLATE TABLE                                            -->
+      <!-- ════════════════════════════════════════════════════════════════ -->
+      <Panel id="postingPanel"
+             expandable="false"
+             class="sapUiSmallMarginTop"
+             visible="{= ${postingModel>/rows}.length > 0 }">
+        <headerToolbar>
+          <Toolbar height="3rem">
+            <Title text="Posting Template" level="H3"/>
+            <ToolbarSpacer/>
+            <Text text="{postingModel>/rowCountText}"/>
+            <Button text="Download" icon="sap-icon://download"
+                    type="Emphasized"
+                    press="onDownloadPostingTemplate"/>
+          </Toolbar>
+        </headerToolbar>
+
+        <table:Table
+          id="postingTable"
+          rows="{postingModel>/rows}"
+          visibleRowCount="20"
+          selectionMode="None"
+          alternateRowColors="true"
+          width="100%">
+
+          <table:columns>
+            <table:Column width="120px" hAlign="End"><Label text="PostingGroup"/><table:template><Text text="{postingModel>postingGroup}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="140px"><Label text="CompanyCode"/><table:template><Text text="{postingModel>companyCode}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="140px"><Label text="LogicalSystem"/><table:template><Text text="{postingModel>logicalSystem}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="120px" hAlign="End"><Label text="PostingKey"/><table:template><Text text="{postingModel>postingKey}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="160px"><Label text="GLAccount"/><table:template><Text text="{postingModel>glAccount}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="180px" hAlign="End"><Label text="Amount"/><table:template><Text text="{path: 'postingModel>amount', formatter: '.formatNumber'}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="160px"><Label text="ProfitCenter"/><table:template><Text text="{postingModel>profitCenter}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="240px"><Label text="Text"/><table:template><Text text="{postingModel>text}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="110px" hAlign="End"><Label text="TaxCode"/><table:template><Text text="{postingModel>taxCode}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="160px"><Label text="Assignment"/><table:template><Text text="{postingModel>assignment}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="140px"><Label text="BusinessArea"/><table:template><Text text="{postingModel>businessArea}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="120px"><Label text="Plant"/><table:template><Text text="{postingModel>plant}" wrapping="false"/></table:template></table:Column>
+            <table:Column width="180px"><Label text="PSG_ProfitCenter"/><table:template><Text text="{postingModel>psgProfitCenter}" wrapping="false"/></table:template></table:Column>
+          </table:columns>
+        </table:Table>
+      </Panel>
+
+    </VBox>
+  </Page>
+</mvc:View>

@@ -1,0 +1,4 @@
+/* Editable yellow cells in the Operational Division Wise table */
+.sapUiTable .sapUiTableCell:has(input.sapMInputBase) {
+    background-color: #fff9c4;
+}

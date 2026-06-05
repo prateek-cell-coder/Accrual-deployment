@@ -1,0 +1,49 @@
+<mvc:View
+    controllerName="com.bosch.accrual.mappingtables.controller.Main"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:layout="sap.ui.layout">
+
+    <Page showHeader="false" backgroundDesign="Solid">
+        <content>
+
+            <VBox class="boschHeader">
+                <HBox alignItems="Center" justifyContent="SpaceBetween">
+                    <Title text="Accrual — Mapping Tables" level="H2"/>
+                    <Text text="Master Data Management"/>
+                </HBox>
+            </VBox>
+
+            <VBox class="tilesContainer sapUiMediumMargin">
+                <HBox alignItems="Center" class="sapUiSmallMarginBottom">
+                    <core:Icon src="sap-icon://data-interaction" size="2rem" color="#ed0007" class="sapUiSmallMarginEnd"/>
+                    <Title text="Master Data Configuration" level="H1" titleStyle="H2"/>
+                </HBox>
+
+                <layout:HorizontalLayout allowWrapping="true">
+                    <GenericTile
+                        class="sapUiTinyMarginBeginEnd sapUiTinyMarginTop"
+                        header="Company Codes"
+                        subheader="Base company code master data"
+                        press="onNavToCompanyCodes">
+                        <TileContent>
+                            <ImageContent src="sap-icon://building"/>
+                        </TileContent>
+                    </GenericTile>
+
+                    <GenericTile
+                        class="sapUiTinyMarginBeginEnd sapUiTinyMarginTop"
+                        header="Lump Sum Mapping"
+                        subheader="Division × Company × System configuration"
+                        press="onNavToLumpSumMapping">
+                        <TileContent>
+                            <ImageContent src="sap-icon://table-view"/>
+                        </TileContent>
+                    </GenericTile>
+                </layout:HorizontalLayout>
+            </VBox>
+
+        </content>
+    </Page>
+</mvc:View>

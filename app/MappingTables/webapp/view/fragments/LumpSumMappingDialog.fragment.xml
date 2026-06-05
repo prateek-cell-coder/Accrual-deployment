@@ -1,0 +1,121 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form">
+    <Dialog
+        title="{= ${ui>/editMode} ? 'Edit Lump Sum Mapping' : 'Add Lump Sum Mapping' }"
+        contentWidth="50rem"
+        resizable="true">
+        <content>
+            <IconTabBar expandable="false" stretchContentHeight="false">
+
+                <items>
+                    <IconTabFilter icon="sap-icon://key" text="Keys / Basics">
+                        <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="5" labelSpanL="5" labelSpanM="5">
+                            <Label text="Operational Division *"/>
+                            <Input value="{form>/operationalDivision}" enabled="{= !${ui>/editMode} }" maxLength="10"/>
+                            <Label text="Posting Company Code *"/>
+                            <Input value="{form>/postingCompanyCode}"  enabled="{= !${ui>/editMode} }" maxLength="4"/>
+                            <Label text="System *"/>
+                            <Input value="{form>/system}"              enabled="{= !${ui>/editMode} }" maxLength="20"/>
+                            <Label text="R3 / S4"/>
+                            <Input value="{form>/r3OrS4}"     maxLength="10"/>
+                            <Label text="Business Area Code"/>
+                            <Input value="{form>/businessAreaCode}" maxLength="10"/>
+                            <Label text="Plant"/>
+                            <Input value="{form>/plant}"      maxLength="20"/>
+                            <Label text="Tax Code"/>
+                            <Input value="{form>/taxCode}"    maxLength="10"/>
+                            <Label text="Country"/>
+                            <Input value="{form>/country}"    maxLength="2"/>
+                        </f:SimpleForm>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://chart-axis" text="Distribution %">
+                        <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="5" labelSpanL="5" labelSpanM="5">
+                            <Label text="FA Production"/>
+                            <Input value="{form>/distributionFAProduction}"     type="Number"/>
+                            <Label text="FA Administration"/>
+                            <Input value="{form>/distributionFAAdministration}" type="Number"/>
+                            <Label text="FA Sales"/>
+                            <Input value="{form>/distributionFASales}"          type="Number"/>
+                            <Label text="FA R&amp;D"/>
+                            <Input value="{form>/distributionFARD}"             type="Number"/>
+                            <Label text="Accrual Domestic"/>
+                            <Input value="{form>/distributionAccrualDomestic}"  type="Number"/>
+                            <Label text="Accrual Foreign"/>
+                            <Input value="{form>/distributionAccrualForeign}"   type="Number"/>
+                        </f:SimpleForm>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://accounting-document-verification" text="Profit Centers">
+                        <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="5" labelSpanL="5" labelSpanM="5">
+                            <Label text="PC Production"/>
+                            <Input value="{form>/profitCenterProduction}"     maxLength="20"/>
+                            <Label text="PC Administration"/>
+                            <Input value="{form>/profitCenterAdministration}" maxLength="20"/>
+                            <Label text="PC Sales"/>
+                            <Input value="{form>/profitCenterSales}"          maxLength="20"/>
+                            <Label text="PC R&amp;D"/>
+                            <Input value="{form>/profitCenterRD}"             maxLength="20"/>
+                        </f:SimpleForm>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://expense-report" text="Expense Accounts">
+                        <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="5" labelSpanL="5" labelSpanM="5">
+                            <Label text="Production"/>
+                            <Input value="{form>/expenseAccountProduction}"     maxLength="20"/>
+                            <Label text="Administration"/>
+                            <Input value="{form>/expenseAccountAdministration}" maxLength="20"/>
+                            <Label text="Sales"/>
+                            <Input value="{form>/expenseAccountSales}"          maxLength="20"/>
+                            <Label text="R&amp;D"/>
+                            <Input value="{form>/expenseAccountRD}"             maxLength="20"/>
+                        </f:SimpleForm>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://account" text="Balance Accounts">
+                        <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="6" labelSpanL="6" labelSpanM="6">
+                            <Title text="Domestic"/>
+                            <Label text="Production"/>
+                            <Input value="{form>/balanceAccountProductionDomestic}"     maxLength="20"/>
+                            <Label text="Administration"/>
+                            <Input value="{form>/balanceAccountAdministrationDomestic}" maxLength="20"/>
+                            <Label text="Sales"/>
+                            <Input value="{form>/balanceAccountSalesDomestic}"          maxLength="20"/>
+                            <Label text="R&amp;D"/>
+                            <Input value="{form>/balanceAccountRDDomestic}"             maxLength="20"/>
+
+                            <Title text="Foreign"/>
+                            <Label text="Production"/>
+                            <Input value="{form>/balanceAccountProductionForeign}"     maxLength="20"/>
+                            <Label text="Administration"/>
+                            <Input value="{form>/balanceAccountAdministrationForeign}" maxLength="20"/>
+                            <Label text="Sales"/>
+                            <Input value="{form>/balanceAccountSalesForeign}"          maxLength="20"/>
+                            <Label text="R&amp;D"/>
+                            <Input value="{form>/balanceAccountRDForeign}"             maxLength="20"/>
+                        </f:SimpleForm>
+                    </IconTabFilter>
+
+                    <IconTabFilter icon="sap-icon://employee" text="Users">
+                        <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="5" labelSpanL="5" labelSpanM="5">
+                            <Label text="NON-OBR User"/>
+                            <Input value="{form>/responsibleNonOBRUser}" maxLength="255"/>
+                            <Label text="OBR User"/>
+                            <Input value="{form>/responsibleOBRUser}"    maxLength="255"/>
+                        </f:SimpleForm>
+                    </IconTabFilter>
+
+                </items>
+            </IconTabBar>
+        </content>
+        <beginButton>
+            <Button text="Save"   type="Emphasized" press="onDialogSave"/>
+        </beginButton>
+        <endButton>
+            <Button text="Cancel"                  press="onDialogCancel"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>

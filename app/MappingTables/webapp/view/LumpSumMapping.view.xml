@@ -1,0 +1,105 @@
+<mvc:View
+    controllerName="com.bosch.accrual.mappingtables.controller.LumpSumMapping"
+    xmlns:mvc="sap.ui.core.mvc"
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:table="sap.ui.table">
+
+    <Page showHeader="false" backgroundDesign="Solid">
+        <content>
+
+            <VBox class="boschHeader">
+                <HBox alignItems="Center" justifyContent="SpaceBetween">
+                    <HBox alignItems="Center">
+                        <Button icon="sap-icon://nav-back" press="onNavBack" type="Transparent" class="sapUiTinyMarginEnd"/>
+                        <Title text="Mapping Tables — Lump Sum Mapping" level="H2"/>
+                    </HBox>
+                    <Text text="{ui>/rowCount} record(s)"/>
+                </HBox>
+            </VBox>
+
+            <VBox class="sapUiResponsiveMargin">
+
+                <OverflowToolbar>
+                    <SearchField width="20rem" liveChange="onSearch" placeholder="Search across all fields..."/>
+                    <ToolbarSpacer/>
+                    <SegmentedButton selectedKey="active">
+                        <items>
+                            <SegmentedButtonItem key="active"  text="Active"  icon="sap-icon://sys-enter-2" press="onViewActive"/>
+                            <SegmentedButtonItem key="history" text="History" icon="sap-icon://history"      press="onViewHistory"/>
+                        </items>
+                    </SegmentedButton>
+                    <Button icon="sap-icon://add" text="Add" type="Emphasized" press="onAdd" visible="{= !${ui>/showHistory} }"/>
+                </OverflowToolbar>
+
+                <table:Table
+                    id="dataTable"
+                    visibleRowCountMode="Auto"
+                    minAutoRowCount="10"
+                    selectionMode="None"
+                    alternateRowColors="true">
+
+                    <table:columns>
+                        <table:Column width="9rem"><Label text="Op. Division"/>      <table:template><Text text="{operationalDivision}"/></table:template></table:Column>
+                        <table:Column width="9rem"><Label text="Co. Code"/>          <table:template><Text text="{postingCompanyCode}"/></table:template></table:Column>
+                        <table:Column width="7rem"><Label text="System"/>            <table:template><Text text="{system}"/></table:template></table:Column>
+                        <table:Column width="6rem"><Label text="R3/S4"/>             <table:template><Text text="{r3OrS4}"/></table:template></table:Column>
+                        <table:Column width="8rem"><Label text="Bus.Area"/>          <table:template><Text text="{businessAreaCode}"/></table:template></table:Column>
+                        <table:Column width="7rem"><Label text="Plant"/>             <table:template><Text text="{plant}"/></table:template></table:Column>
+                        <table:Column width="7rem"><Label text="Tax"/>               <table:template><Text text="{taxCode}"/></table:template></table:Column>
+                        <table:Column width="6rem"><Label text="Country"/>           <table:template><Text text="{country}"/></table:template></table:Column>
+
+                        <table:Column width="8rem" hAlign="End"><Label text="FA Prod"/>          <table:template><Text text="{distributionFAProduction}"/></table:template></table:Column>
+                        <table:Column width="8rem" hAlign="End"><Label text="FA Admin"/>         <table:template><Text text="{distributionFAAdministration}"/></table:template></table:Column>
+                        <table:Column width="8rem" hAlign="End"><Label text="FA Sales"/>         <table:template><Text text="{distributionFASales}"/></table:template></table:Column>
+                        <table:Column width="8rem" hAlign="End"><Label text="FA R&amp;D"/>       <table:template><Text text="{distributionFARD}"/></table:template></table:Column>
+                        <table:Column width="9rem" hAlign="End"><Label text="Accr Dom"/>         <table:template><Text text="{distributionAccrualDomestic}"/></table:template></table:Column>
+                        <table:Column width="9rem" hAlign="End"><Label text="Accr Forn"/>        <table:template><Text text="{distributionAccrualForeign}"/></table:template></table:Column>
+
+                        <table:Column width="10rem"><Label text="PC Prod"/>          <table:template><Text text="{profitCenterProduction}"/></table:template></table:Column>
+                        <table:Column width="10rem"><Label text="PC Admin"/>         <table:template><Text text="{profitCenterAdministration}"/></table:template></table:Column>
+                        <table:Column width="10rem"><Label text="PC Sales"/>         <table:template><Text text="{profitCenterSales}"/></table:template></table:Column>
+                        <table:Column width="10rem"><Label text="PC R&amp;D"/>       <table:template><Text text="{profitCenterRD}"/></table:template></table:Column>
+
+                        <table:Column width="10rem"><Label text="Exp Prod"/>         <table:template><Text text="{expenseAccountProduction}"/></table:template></table:Column>
+                        <table:Column width="10rem"><Label text="Exp Admin"/>        <table:template><Text text="{expenseAccountAdministration}"/></table:template></table:Column>
+                        <table:Column width="10rem"><Label text="Exp Sales"/>        <table:template><Text text="{expenseAccountSales}"/></table:template></table:Column>
+                        <table:Column width="10rem"><Label text="Exp R&amp;D"/>      <table:template><Text text="{expenseAccountRD}"/></table:template></table:Column>
+
+                        <table:Column width="11rem"><Label text="Bal Prod Dom"/>     <table:template><Text text="{balanceAccountProductionDomestic}"/></table:template></table:Column>
+                        <table:Column width="11rem"><Label text="Bal Admin Dom"/>    <table:template><Text text="{balanceAccountAdministrationDomestic}"/></table:template></table:Column>
+                        <table:Column width="11rem"><Label text="Bal Sales Dom"/>    <table:template><Text text="{balanceAccountSalesDomestic}"/></table:template></table:Column>
+                        <table:Column width="11rem"><Label text="Bal R&amp;D Dom"/>  <table:template><Text text="{balanceAccountRDDomestic}"/></table:template></table:Column>
+                        <table:Column width="11rem"><Label text="Bal Prod Forn"/>    <table:template><Text text="{balanceAccountProductionForeign}"/></table:template></table:Column>
+                        <table:Column width="11rem"><Label text="Bal Admin Forn"/>   <table:template><Text text="{balanceAccountAdministrationForeign}"/></table:template></table:Column>
+                        <table:Column width="11rem"><Label text="Bal Sales Forn"/>   <table:template><Text text="{balanceAccountSalesForeign}"/></table:template></table:Column>
+                        <table:Column width="11rem"><Label text="Bal R&amp;D Forn"/> <table:template><Text text="{balanceAccountRDForeign}"/></table:template></table:Column>
+
+                        <table:Column width="18rem"><Label text="NON-OBR User"/>     <table:template><Text text="{responsibleNonOBRUser}"/></table:template></table:Column>
+                        <table:Column width="18rem"><Label text="OBR User"/>         <table:template><Text text="{responsibleOBRUser}"/></table:template></table:Column>
+
+                        <table:Column width="8rem" hAlign="Center" visible="{= !${ui>/showHistory} }">
+                            <Label text="Actions"/>
+                            <table:template>
+                                <HBox>
+                                    <Button icon="sap-icon://edit"   tooltip="Edit"   type="Transparent" press="onEdit"/>
+                                    <Button icon="sap-icon://delete" tooltip="Delete" type="Transparent" press="onDelete"/>
+                                </HBox>
+                            </table:template>
+                        </table:Column>
+                        <table:Column width="12rem" visible="{ui>/showHistory}">
+                            <Label text="Deleted At"/>
+                            <table:template><Text text="{deletedAt}"/></table:template>
+                        </table:Column>
+                        <table:Column width="14rem" visible="{ui>/showHistory}">
+                            <Label text="Deleted By"/>
+                            <table:template><Text text="{deletedBy}"/></table:template>
+                        </table:Column>
+                    </table:columns>
+                </table:Table>
+
+            </VBox>
+
+        </content>
+    </Page>
+</mvc:View>

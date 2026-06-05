@@ -1,0 +1,14 @@
+.boschHeader {
+    background: #ed0007;
+    color: white;
+    padding: 12px 24px;
+}
+.boschHeader .sapMTitle {
+    color: white !important;
+}
+.tilesContainer {
+    padding: 24px;
+}
+.sapMGT {
+    margin: 12px !important;
+}

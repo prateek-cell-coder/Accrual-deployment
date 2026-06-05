@@ -1,0 +1,37 @@
+<core:FragmentDefinition
+    xmlns="sap.m"
+    xmlns:core="sap.ui.core"
+    xmlns:l="sap.ui.layout"
+    xmlns:f="sap.ui.layout.form">
+    <Dialog
+        title="{= ${ui>/editMode} ? 'Edit Company Code' : 'Add Company Code' }"
+        contentWidth="32rem">
+        <content>
+            <f:SimpleForm editable="true" layout="ResponsiveGridLayout" labelSpanXL="4" labelSpanL="4" labelSpanM="4">
+                <Label text="Company Code *"/>
+                <Input value="{form>/companyCode}"   enabled="{= !${ui>/editMode} }" maxLength="4"/>
+
+                <Label text="SAP System *"/>
+                <Input value="{form>/SAPSystem}"     enabled="{= !${ui>/editMode} }" maxLength="20"/>
+
+                <Label text="Name"/>
+                <Input value="{form>/name}"          maxLength="100"/>
+
+                <Label text="Country"/>
+                <Input value="{form>/country}"       maxLength="2"/>
+
+                <Label text="Legal Entity"/>
+                <Input value="{form>/legalEntity}"   maxLength="50"/>
+
+                <Label text="SAP System Type"/>
+                <Input value="{form>/SAPSystemType}" maxLength="20"/>
+            </f:SimpleForm>
+        </content>
+        <beginButton>
+            <Button text="Save"   type="Emphasized" press="onDialogSave"/>
+        </beginButton>
+        <endButton>
+            <Button text="Cancel"                  press="onDialogCancel"/>
+        </endButton>
+    </Dialog>
+</core:FragmentDefinition>
