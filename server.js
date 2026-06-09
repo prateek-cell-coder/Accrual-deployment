@@ -63,15 +63,17 @@ cds.on('bootstrap', (app) => {
         g.lumpSumTotal += Number(r.lumpSumAccrual) || 0
       }
 
-      const MappingService = await cds.connect.to('MappingService')
+      // Connect directly to db — bypasses MappingService auth restrictions
+      // @restrict on MappingService only applies to OData HTTP calls, not internal queries
+      const db = await cds.connect.to('db')
 
       const mappingCache = new Map()
       for (const g of groupMap.values()) {
         const cacheKey = g.operationalDivision + '||' + g.companyCode
         if (mappingCache.has(cacheKey)) continue
         try {
-          const matches = await MappingService.run(
-            SELECT.from('LumpSumMapping').where({
+          const matches = await db.run(
+            SELECT.from('com.bosch.accrual.LumpSumMapping').where({
               operationalDivision: g.operationalDivision,
               postingCompanyCode:  g.companyCode
             }).limit(1)
@@ -152,7 +154,6 @@ cds.on('bootstrap', (app) => {
             balanceAccountForeign:       balanceAccountForn || '',
             profitCenterBalance:         profitCenterPnL || '',
             mappingFound:                !!mapping,
-            // Extra mapping fields carried forward for Posting Template generation
             _mappingSystem:              m.system           || '',
             _mappingR3OrS4:              m.r3OrS4           || '',
             _mappingBusinessAreaCode:    m.businessAreaCode || '',

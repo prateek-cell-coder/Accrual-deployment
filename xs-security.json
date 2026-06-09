@@ -1,6 +1,39 @@
 {
-  "scopes": [],
-  "attributes": [],
-  "role-templates": [],
-  "authorities-inheritance": false
+  "xsappname": "accrual",
+  "tenant-mode": "dedicated",
+  "scopes": [
+    {
+      "name": "$XSAPPNAME.Viewer",
+      "description": "Mapping Tables UI (Read-Only)"
+    },
+    {
+      "name": "$XSAPPNAME.Developer",
+      "description": "Accrual Upload UI (Upload Access)"
+    },
+    {
+      "name": "$XSAPPNAME.Admin",
+      "description": "Full CRUD Access to Everything"
+    }
+  ],
+  "role-templates": [
+    {
+      "name": "RB_UD_ACCRUAL_VIEWER",
+      "description": "Mapping Tables Read-Only User",
+      "scope-references": ["$XSAPPNAME.Viewer"]
+    },
+    {
+      "name": "RB_UD_ACCRUAL_DEVELOPER",
+      "description": "Accrual Upload User",
+      "scope-references": ["$XSAPPNAME.Developer"]
+    },
+    {
+      "name": "RB_UD_ACCRUAL_ADMIN",
+      "description": "Administrator - Full Access",
+      "scope-references": [
+        "$XSAPPNAME.Viewer",
+        "$XSAPPNAME.Developer",
+        "$XSAPPNAME.Admin"
+      ]
+    }
+  ]
 }

@@ -1,0 +1,204 @@
+_schema-version: "3.2"
+ID: accrual
+description: Accrual - Lump Sum Upload
+version: 1.0.0
+
+modules:
+
+- name: accrual-srv
+  type: nodejs
+  path: gen/srv
+  requires:
+  - name: accrual-auth
+  - name: accrual-db
+  - name: accrual-destination-service
+  provides:
+  - name: srv-api
+    properties:
+      srv-url: ${default-url}
+  parameters:
+    buildpack: nodejs_buildpack
+    instances: 1
+  build-parameters:
+    builder: npm-ci
+
+- name: accrual-db-deployer
+  type: hdb
+  path: gen/db
+  requires:
+  - name: accrual-db
+  parameters:
+    buildpack: nodejs_buildpack
+
+- name: accrual-ui
+  type: html5
+  path: app/Accrual
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+
+- name: accrual-mappingtables-ui
+  type: html5
+  path: app/MappingTables
+  build-parameters:
+    build-result: dist
+    builder: custom
+    commands:
+    - npm install
+    - npm run build:cf
+    supported-platforms: []
+
+- name: accrual-app-deployer
+  type: com.sap.application.content
+  path: .
+  requires:
+  - name: accrual-html5-repo-host
+    parameters:
+      content-target: true
+  build-parameters:
+    build-result: resources
+    requires:
+    - artifacts:
+      - accrual.zip
+      name: accrual-ui
+      target-path: resources/
+    - artifacts:
+      - mappingtables.zip
+      name: accrual-mappingtables-ui
+      target-path: resources/
+
+- name: accrual-destination-content
+  type: com.sap.application.content
+  requires:
+  - name: accrual-auth
+    parameters:
+      service-key:
+        name: accrual-auth-key
+  - name: accrual-html5-repo-host
+    parameters:
+      service-key:
+        name: accrual-html5-repo-host-key
+  - name: srv-api
+  - name: accrual-destination-service
+    parameters:
+      content-target: true
+  parameters:
+    content:
+      instance:
+        destinations:
+        - Name: accrual_html_repo_host
+          ServiceInstanceName: accrual-html5-app-host-service
+          ServiceKeyName: accrual-html5-repo-host-key
+          sap.cloud.service: accrual
+        - Authentication: OAuth2UserTokenExchange
+          Name: srv-api
+          ServiceInstanceName: accrual-auth
+          ServiceKeyName: accrual-auth-key
+          URL: ~{srv-api/srv-url}
+          sap.cloud.service: accrual
+        existing_destinations_policy: update
+  build-parameters:
+    no-source: true
+
+- name: accrual-approuter
+  type: approuter.nodejs
+  path: app/router
+  requires:
+  - name: srv-api
+    group: destinations
+    properties:
+      forwardAuthToken: true
+      name: srv-api
+      url: ~{srv-url}
+  - name: accrual-auth
+  - name: accrual-html5-runtime
+  - name: accrual-destination-service
+    group: destinations
+    properties:
+      forwardAuthToken: false
+      name: ui5
+      url: https://ui5.sap.com
+  provides:
+  - name: app-api
+    properties:
+      app-protocol: ${protocol}
+      app-uri: ${default-uri}
+  parameters:
+    disk-quota: 256M
+    keep-existing-routes: true
+    memory: 256M
+
+resources:
+
+- name: accrual-auth
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      oauth2-configuration:
+        credential-types:
+        - binding-secret
+        - x509
+        redirect-uris:
+        - https://*~{app-api/app-uri}/**
+      tenant-mode: dedicated
+      xsappname: accrual-${org}-${space}
+    path: ./xs-security.json
+    service: xsuaa
+    service-plan: application
+  requires:
+  - name: app-api
+
+- name: accrual-db
+  type: com.sap.xs.hdi-container
+  parameters:
+    service: hana
+    service-plan: hdi-shared
+
+- name: accrual-html5-repo-host
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-name: accrual-html5-app-host-service
+    service-plan: app-host
+
+- name: accrual-html5-runtime
+  type: org.cloudfoundry.managed-service
+  parameters:
+    service: html5-apps-repo
+    service-plan: app-runtime
+
+- name: accrual-destination-service
+  type: org.cloudfoundry.managed-service
+  parameters:
+    config:
+      HTML5Runtime_enabled: true
+      init_data:
+        instance:
+          destinations:
+          - Authentication: NoAuthentication
+            Name: ui5
+            ProxyType: Internet
+            Type: HTTP
+            URL: https://ui5.sap.com
+          existing_destinations_policy: update
+      version: 1.0.0
+    service: destination
+    service-name: accrual-destination-service
+    service-plan: lite
+  requires:
+  - name: srv-api
+
+parameters:
+  deploy_mode: html5-repo
+  enable-parallel-deployments: true
+
+build-parameters:
+  before-all:
+  - builder: custom
+    commands:
+    - npm ci
+    - npx cds build --production

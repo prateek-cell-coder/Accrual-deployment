@@ -1,7 +1,7 @@
 {
   "name": "mappingtables",
   "version": "0.0.1",
-  "description": "Accrual Mapping Tables (Company Codes + Lump Sum Mapping).",
+  "description": "Accrual Mapping Tables.",
   "keywords": ["ui5", "openui5", "sapui5"],
   "main": "webapp/index.html",
   "dependencies": {},
@@ -9,9 +9,13 @@
     "@ui5/cli": "^4.0.33",
     "@sap/ux-ui5-tooling": "1",
     "@sap-ux/eslint-plugin-fiori-tools": "^9.0.0",
-    "eslint": "^9"
+    "eslint": "^9",
+    "ui5-task-zipper": "^3.5.1"
   },
   "scripts": {
-    "deploy-config": "npx -p @sap/ux-ui5-tooling fiori add deploy-config cf"
+    "deploy-config": "npx -p @sap/ux-ui5-tooling fiori add deploy-config cf",
+    "build:cf": "ui5 build preload --clean-dest",
+    "build": "npm run build:cf",
+    "start": "ui5 serve"
   }
 }
